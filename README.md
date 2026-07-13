@@ -31,15 +31,23 @@ Hotel and resort sites have IA patterns generic auditors miss: booking-funnel fr
 
 ## Architecture
 
-```
-┌─────────────┐     ┌──────────────────────┐     ┌─────────────────┐
-│ Claude       │────▶│ ia_optimizer_mcp     │────▶│ crawl_site       │──▶ target site
-│ (Fable 5)    │     │ (FastMCP / stdio or  │     │ fetch_page       │──▶ target site
-│ system prompt│     │  streamable HTTP)    │     │ accessibility_   │──▶ Playwright+axe
-│ drives the   │     │                      │     │   scan           │
-│ audit loop   │     │                      │     │ rag_query        │──▶ Qdrant (hybrid
-└─────────────┘     └──────────────────────┘     └─────────────────┘    BM25+semantic,
-                                                                          RRF fusion)
+```mermaid
+
+flowchart LR
+    A["Claude<br/>(Fable 5)<br/>System Prompt<br/>Drives the Audit Loop"]
+        --> B["ia_optimizer_mcp<br/>(FastMCP)<br/>stdio or Streamable HTTP"]
+
+    B --> C["crawl_site"]
+    B --> D["fetch_page"]
+    B --> E["accessibility_scan"]
+    B --> F["rag_query"]
+
+    C --> G["Target Site"]
+    D --> G
+
+    E --> H["Playwright + axe"]
+
+    F --> I["Qdrant<br/>Hybrid Search<br/>BM25 + Semantic<br/>RRF Fusion"]
 ```
 
 - **`prompts/system-prompt.md`** — the Fable 5 system prompt that sequences the audit (tools-before-writing, per-mode evaluation criteria, citation discipline, locked output template)
@@ -82,7 +90,19 @@ Claude Desktop config (`claude_desktop_config.json`):
 
 Then load `prompts/system-prompt.md` as your system prompt (or paste it into a Claude Project's instructions) and run:
 
-> Audit https://example-hotel.com — mode: all
+> Audit <https://example-hotel.com> — mode: all
+
+## Use as a Claude Cowork / Claude Code plugin
+
+This repo is also packaged as an installable plugin — no manual MCP config editing required.
+
+```
+.claude-plugin/plugin.json   # plugin manifest
+.mcp.json                    # registers the ia_optimizer MCP server (stdio, bundled)
+skills/ia-audit/SKILL.md      # the audit skill — triggers on "audit this hotel site", "run an SEO/GEO audit", etc.
+```
+
+Install the plugin, then just ask: "Audit https://example-hotel.com — mode: all". The skill sequences the four MCP tools per the process above and produces the brief in the locked output format. Same scaffold status applies — see Project status below.
 
 ## Project status
 
@@ -90,14 +110,5 @@ Then load `prompts/system-prompt.md` as your system prompt (or paste it into a C
 |---|---|
 | Tool schemas + MCP server contract | ✅ Complete |
 | System prompt (Fable 5) | ✅ Complete |
-| Crawler implementation | 🔲 In progress |
-| Accessibility scan (Playwright + axe-core) | 🔲 In progress |
-| RAG collections + hybrid retrieval | 🔲 In progress |
-| Brief rendering layer (Markdown → styled PDF) | 🔲 Planned |
-| Evaluation set (10 QA pairs per MCP eval guidance) | 🔲 Planned |
-
-## About
-
-This is a portfolio project demonstrating end-to-end AI product delivery: problem framing, agent/prompt architecture, MCP tool design, retrieval engineering, and stakeholder-grade output design — the full arc from technical build to business deliverable. It draws on 6+ years of hospitality-tech delivery experience (40+ site launches) at the intersection of web IA and AI tooling.
-
-**License:** MIT
+| Cowork/Claude Code plugin packaging | ✅ Complete |
+| 

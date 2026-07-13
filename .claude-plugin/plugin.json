@@ -1,0 +1,11 @@
+{
+  "name": "ia-optimizer",
+  "version": "0.1.0",
+  "description": "AI-powered information architecture audits for hospitality websites — SEO, hospitality UX, and generative-engine optimization (GEO), grounded in a live site crawl, an automated WCAG accessibility scan, and a proprietary UX benchmark knowledge base.",
+  "author": {
+    "name": "Dux Research"
+  },
+  "homepage": "https://github.com/rhelvey01/ia-optimizer",
+  "license": "MIT",
+  "keywords": ["hospitality", "seo", "accessibility", "geo", "ia-audit", "hotels"]
+}
