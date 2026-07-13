@@ -2,7 +2,7 @@
 
 An MCP-based plugin that points Claude at a live hospitality website and produces a **consulting-grade creative brief** — covering SEO, hospitality UX, and GEO (generative engine optimization) — grounded in a real crawl, an automated accessibility scan, and a proprietary UX benchmark database.
 
-Built by [Randy Helvey](https://randyhelvey.com) · [Dux Research](https://duxresearch.com)
+Built by [Dux Research](https://duxresearch.com)
 
 ---
 
@@ -59,7 +59,6 @@ A few choices worth calling out, since they're where audit tools usually go wron
 ## Quick start
 
 ```bash
-git clone https://github.com/<you>/ia-optimizer.git
 cd ia-optimizer
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
