@@ -1,8 +1,9 @@
 mcp>=1.2.0
 httpx>=0.27.0
 pydantic>=2.7.0
-# Implementation-phase deps (uncomment as you wire each tool):
-# selectolax>=0.3.21        # crawl_site / fetch_page parsing
-# playwright>=1.44          # accessibility_scan rendering
-# axe-playwright-python     # accessibility_scan
-# qdrant-client>=1.9        # rag_query
+selectolax>=0.3.21
+playwright>=1.44
+axe-playwright-python
+qdrant-client>=1.9
+sentence-transformers>=2.2.0
+beautifulsoup4>=4.12.2
