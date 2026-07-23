@@ -1,4 +1,4 @@
-# IA Optimizer — AI-Powered Information Architecture Audits for Hospitality Websites
+# UX Agent — AI-Powered Information Architecture Audits for Hospitality Websites
 
 An MCP-based plugin that points Claude at a live hospitality website and produces a **consulting-grade creative brief** — covering SEO, hospitality UX, and GEO (generative engine optimization) — grounded in a real crawl, an automated accessibility scan, and a proprietary UX benchmark database.
 
@@ -25,34 +25,66 @@ The agent then:
 
 The brief is written for the stakeholder who funds the fixes — not the engineer who implements them. Every technical finding is translated to booking-funnel and discoverability impact.
 
+## Configuration
+
+Audit thresholds and defaults can now be controlled from a settings file or environment overrides:
+
+```json
+{
+  "audit": {
+    "crawl": {
+      "max_depth": 3,
+      "max_pages": 100
+    },
+    "rag": {
+      "score_threshold": 0.35
+    },
+    "accessibility": {
+      "level": "AA"
+    }
+  }
+}
+```
+
+Supported environment overrides:
+- `UX_AGENT_SETTINGS_FILE`
+- `UX_AGENT_CRAWL_MAX_DEPTH`
+- `UX_AGENT_CRAWL_MAX_PAGES`
+- `UX_AGENT_RAG_SCORE_THRESHOLD`
+- `UX_AGENT_A11Y_LEVEL`
+
+`rag_query` connects directly to Qdrant — set in `.env`:
+- `QDRANT_URL` / `QDRANT_API_KEY` — your Qdrant cluster
+- `EMBEDDING_MODEL_NAME` (default `sentence-transformers/all-MiniLM-L6-v2`) — must match the model the collection was built with
+
+`page_speed` uses `PAGESPEED_API_KEY` (optional; works keyless at low quota).
+
 ## Why hospitality
 
 Hotel and resort sites have IA patterns generic auditors miss: booking-funnel friction, rate/room comparison clarity, local SEO tied to a physical property, amenity/policy discoverability (the stuff that drives pre-booking support calls), and — increasingly — whether property facts are stated in prose an AI search engine can actually extract and cite. The `geo` mode audits for that last one specifically: entity clarity, FAQ-formatted content, `llms.txt`, and facts trapped in PDFs or JS-only rendering.
 
 ## Architecture
 
+The audit has two halves: **deterministic scan processing** (scripts + services, zero network) and **live checks** (the MCP server tools).
+
 ```mermaid
-
 flowchart LR
-    A["Claude<br/>(Fable 5)<br/>System Prompt<br/>Drives the Audit Loop"]
-        --> B["ia_optimizer_mcp<br/>(FastMCP)<br/>stdio or Streamable HTTP"]
+    S["Screaming Frog<br/>scan (.xlsx/.csv)"] --> I["ingest + rules<br/>(ux_agent/services)"]
+    I --> O["IA bullet list +<br/>content.csv (scripts)"]
 
-    B --> C["crawl_site"]
-    B --> D["fetch_page"]
-    B --> E["accessibility_scan"]
-    B --> F["rag_query"]
+    A["Claude<br/>drives the audit"] --> B["ux_agent_mcp<br/>(FastMCP, stdio)"]
+    B --> P["page_speed<br/>(PageSpeed Insights)"]
+    B --> E["accessibility_scan<br/>(Playwright + axe)"]
+    B --> F["rag_query<br/>(Qdrant)"]
 
-    C --> G["Target Site"]
-    D --> G
-
-    E --> H["Playwright + axe"]
-
-    F --> I["Qdrant<br/>Hybrid Search<br/>BM25 + Semantic<br/>RRF Fusion"]
+    A --> I
 ```
 
-- **`prompts/system-prompt.md`** — the Fable 5 system prompt that sequences the audit (tools-before-writing, per-mode evaluation criteria, citation discipline, locked output template)
-- **`server.py`** — the MCP server: four read-only tools with Pydantic-validated schemas and actionable error shapes
-- **RAG layer** — Qdrant collections (`ux_benchmarks`, `analytics_findings`, `hospitality_patterns`) with hybrid retrieval and a relevance floor: below-threshold queries return an explicit `no_results` so the agent reports "no benchmark found" instead of fabricating one
+- **`ux_agent/services/ingest.py`** — parses the Screaming Frog export into `{domain, pages[]}`
+- **`ux_agent/services/rules.py`** — deterministic SEO/content rules → findings (facts → rules; the LLM writes prose from them)
+- **`scripts/scan_to_ia.py`** — scan → IA bullet list (for the brief) + `content.csv` (for CMS upload)
+- **`server.py`** — the MCP server: three read-only live-check tools (`page_speed`, `accessibility_scan`, `rag_query`) with Pydantic-validated schemas and actionable error shapes
+- **RAG layer** — `rag_query` embeds the query locally (`EMBEDDING_MODEL_NAME`) and searches Qdrant directly (`QDRANT_URL`/`QDRANT_API_KEY`), with a `score_threshold` relevance floor so below-threshold queries return `no_results` instead of a fabricated benchmark
 
 ## Design decisions
 
@@ -67,7 +99,7 @@ A few choices worth calling out, since they're where audit tools usually go wron
 ## Quick start
 
 ```bash
-cd ia-optimizer
+cd ux-agent
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
@@ -80,9 +112,9 @@ Claude Desktop config (`claude_desktop_config.json`):
 ```json
 {
   "mcpServers": {
-    "ia_optimizer": {
+    "ux_agent": {
       "command": "python",
-      "args": ["/absolute/path/to/ia-optimizer/server.py"]
+      "args": ["/absolute/path/to/ux-agent/server.py"]
     }
   }
 }
@@ -98,11 +130,11 @@ This repo is also packaged as an installable plugin — no manual MCP config edi
 
 ```
 .claude-plugin/plugin.json   # plugin manifest
-.mcp.json                    # registers the ia_optimizer MCP server (stdio, bundled)
-skills/ia-audit/SKILL.md      # the audit skill — triggers on "audit this hotel site", "run an SEO/GEO audit", etc.
+.mcp.json                    # registers the ux_agent MCP server (stdio, bundled)
+skills/ux-audit/SKILL.md      # the audit skill — triggers on "audit this hotel site", "run an SEO/GEO audit", etc.
 ```
 
-Install the plugin, then just ask: "Audit https://example-hotel.com — mode: all". The skill sequences the four MCP tools per the process above and produces the brief in the locked output format. Same scaffold status applies — see Project status below.
+Install the plugin, then provide a Screaming Frog scan and ask for an audit. The deterministic scripts turn the scan into the IA + `content.csv`, and the MCP tools (`page_speed`, `accessibility_scan`, `rag_query`) supply the live checks that ground the brief.
 
 ## Project status
 

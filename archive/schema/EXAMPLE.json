@@ -1,0 +1,246 @@
+{
+  "run_id": "run_2026-07-23T14-02-11Z_pearlriverresort",
+  "domain": "pearlriverresort.com",
+  "started_at": "2026-07-23T14:02:11Z",
+  "completed_at": "2026-07-23T14:19:47Z",
+  "pages_crawled": 214,
+  "pages_sampled": 9,
+
+  "cost_trail": [
+    { "driver": "local", "requests": 214, "credits_used": 0 },
+    { "driver": "local_backoff", "requests": 6, "credits_used": 0 },
+    { "driver": "scrapingbee_basic", "requests": 3, "credits_used": 3 },
+    { "driver": "scrapingbee_js", "requests": 1, "credits_used": 5 }
+  ],
+
+  "pages": [
+    {
+      "url": "https://www.pearlriverresort.com/",
+      "final_url": "https://www.pearlriverresort.com/",
+      "template": "home",
+      "fetch_driver": "local",
+      "credits_used": 0,
+      "status": 200,
+      "fetch_ms": 842,
+      "facts": {
+        "title": "Pearl River Resort | Mississippi's Premier Casino Resort Destination",
+        "title_length": 66,
+        "meta_description": "Four casinos, three hotels, championship golf, and live entertainment at Pearl River Resort in Philadelphia, MS.",
+        "meta_description_length": 113,
+        "canonical": "https://www.pearlriverresort.com/",
+        "meta_robots": "index, follow",
+        "viewport": "width=device-width, initial-scale=1",
+        "html_lang": "en",
+        "headings": [
+          { "level": 1, "text": "Mississippi's Premier Casino Resort Destination" },
+          { "level": 2, "text": "Casinos" },
+          { "level": 2, "text": "Hotels" },
+          { "level": 2, "text": "Dining" }
+        ],
+        "links": { "internal": 84, "external": 12, "broken": 1, "empty": 0, "javascript": 3 },
+        "images": { "count": 22, "missing_alt": 5, "lazy_loaded": 14, "missing_dimensions": 9 },
+        "forms": { "forms": 1, "inputs": 3, "buttons": 4 },
+        "cta": { "detected": true, "count": 3, "examples": ["Book Now", "Check Availability", "View Offers"] },
+        "open_graph": { "og:title": "Pearl River Resort", "og:type": "website" },
+        "twitter_card": { "twitter:card": "summary_large_image" },
+        "json_ld_types": ["Organization"],
+        "contact_signals": { "email_present": false, "phone_present": true },
+        "content": { "word_count": 612, "paragraph_count": 9, "text_to_html_ratio": 0.11 },
+        "response": { "size_bytes": 184320, "fetch_ms": 842 },
+        "trust_signals": {
+          "cookie_banner": true,
+          "privacy_policy": true,
+          "terms": true,
+          "cancellation_policy": false,
+          "testimonials": false,
+          "faq": false
+        },
+        "tech_fingerprint": ["WordPress", "GTM"]
+      },
+      "sampled_for": ["seo", "perf", "a11y", "ai_readiness"]
+    },
+    {
+      "url": "https://www.pearlriverresort.com/hotels/golden-moon",
+      "final_url": "https://www.pearlriverresort.com/hotels/golden-moon",
+      "template": "room-detail",
+      "fetch_driver": "scrapingbee_js",
+      "credits_used": 5,
+      "status": 200,
+      "fetch_ms": 3110,
+      "facts": {
+        "title": "Golden Moon Hotel | Pearl River Resort",
+        "title_length": 39,
+        "meta_description": null,
+        "meta_description_length": 0,
+        "canonical": "https://www.pearlriverresort.com/hotels/golden-moon",
+        "meta_robots": "index, follow",
+        "viewport": "width=device-width, initial-scale=1",
+        "html_lang": "en",
+        "headings": [
+          { "level": 1, "text": "Golden Moon Hotel" },
+          { "level": 2, "text": "Rooms & Suites" },
+          { "level": 2, "text": "Amenities" }
+        ],
+        "links": { "internal": 31, "external": 2, "broken": 0, "empty": 1, "javascript": 8 },
+        "images": { "count": 18, "missing_alt": 2, "lazy_loaded": 16, "missing_dimensions": 4 },
+        "forms": { "forms": 1, "inputs": 6, "buttons": 2 },
+        "cta": { "detected": true, "count": 1, "examples": ["Check Availability"] },
+        "open_graph": { "og:title": "Golden Moon Hotel" },
+        "twitter_card": {},
+        "json_ld_types": ["Hotel"],
+        "contact_signals": { "email_present": false, "phone_present": true },
+        "content": { "word_count": 340, "paragraph_count": 5, "text_to_html_ratio": 0.06 },
+        "response": { "size_bytes": 412860, "fetch_ms": 3110 },
+        "trust_signals": {
+          "cookie_banner": true,
+          "privacy_policy": true,
+          "terms": true,
+          "cancellation_policy": true,
+          "testimonials": false,
+          "faq": false
+        },
+        "tech_fingerprint": ["WordPress", "React", "GTM"]
+      },
+      "sampled_for": ["seo", "a11y"]
+    }
+  ],
+
+  "scores": {
+    "seo": { "score": 71, "basis": ["f_001", "f_002"] },
+    "content": { "score": 64, "basis": ["f_003"] },
+    "ux_conversion": { "score": 58, "basis": ["f_004"] },
+    "accessibility": { "score": 52, "basis": ["f_005"] },
+    "trust": { "score": 69, "basis": ["f_006"] },
+    "performance": { "score": 60, "basis": ["f_007"] },
+    "overall": { "score": 62, "basis": ["f_001", "f_002", "f_003", "f_004", "f_005", "f_006", "f_007"] }
+  },
+
+  "findings": [
+    {
+      "id": "f_001",
+      "page_url": "https://www.pearlriverresort.com/hotels/golden-moon",
+      "template": "room-detail",
+      "category": "seo",
+      "severity": "medium",
+      "finding": "Missing meta description on a booking-adjacent page",
+      "evidence": "meta_description is null; title is 39 characters (well under the ~60 char budget)",
+      "recommendation": "Write a unique 140-160 character meta description leading with the booking value prop (rate, room type, key amenity).",
+      "effort": "trivial",
+      "impact_rank": 4,
+      "source": "seo"
+    },
+    {
+      "id": "f_002",
+      "page_url": null,
+      "template": null,
+      "category": "seo",
+      "severity": "high",
+      "finding": "3 pages present in sitemap.xml are absent from the crawl graph (orphaned)",
+      "evidence": "sitemap-vs-crawl parity check found 3 sitemap URLs with zero internal inlinks",
+      "recommendation": "Add internal links to the 3 orphaned pages from a relevant hub page, or remove them from the sitemap if deprecated.",
+      "effort": "moderate",
+      "impact_rank": 6,
+      "source": "seo"
+    },
+    {
+      "id": "f_003",
+      "page_url": "https://www.pearlriverresort.com/hotels/golden-moon",
+      "template": "room-detail",
+      "category": "content",
+      "severity": "medium",
+      "finding": "Room-detail page has thin body copy relative to template norms",
+      "evidence": "word_count 340 vs. an 800+ word norm typical for room-detail pages carrying rate/amenity/policy content",
+      "recommendation": "Expand room copy to cover amenities, accessibility features, and cancellation policy inline rather than requiring a separate click.",
+      "effort": "moderate",
+      "impact_rank": 8,
+      "source": "seo"
+    },
+    {
+      "id": "f_004",
+      "page_url": "https://www.pearlriverresort.com/hotels/golden-moon",
+      "template": "room-detail",
+      "category": "ux_conversion",
+      "severity": "high",
+      "finding": "Single booking CTA on a JS-heavy room-detail page, requiring full render before it's actionable",
+      "evidence": "cta.count is 1 and the page required scrapingbee_js escalation (empty content shell under a plain fetch), meaning slow-connection guests may not see 'Check Availability' before abandoning",
+      "recommendation": "Server-render (or statically pre-render) the primary booking CTA so it's present before client JS hydrates.",
+      "effort": "significant",
+      "impact_rank": 1,
+      "source": "crawl"
+    },
+    {
+      "id": "f_005",
+      "page_url": "https://www.pearlriverresort.com/hotels/golden-moon",
+      "template": "room-detail",
+      "category": "accessibility",
+      "severity": "critical",
+      "finding": "Booking form inputs lack associated labels",
+      "evidence": "axe-core violation 'label' (critical impact) on 3 of 6 form inputs, selector '#booking-widget input[type=text]'",
+      "recommendation": "Add explicit <label for> or aria-label to every booking-widget input; verify with a screen reader pass, not just axe.",
+      "effort": "moderate",
+      "impact_rank": 2,
+      "source": "a11y"
+    },
+    {
+      "id": "f_006",
+      "page_url": "https://www.pearlriverresort.com/hotels/golden-moon",
+      "template": "room-detail",
+      "category": "trust",
+      "severity": "low",
+      "finding": "No testimonials or reviews surfaced on the room-detail template",
+      "evidence": "trust_signals.testimonials is false across all 3 room-detail pages sampled",
+      "recommendation": "Surface 2-3 verified reviews per property template, near the booking CTA.",
+      "effort": "moderate",
+      "impact_rank": 9,
+      "source": "seo"
+    },
+    {
+      "id": "f_007",
+      "page_url": "https://www.pearlriverresort.com/hotels/golden-moon",
+      "template": "room-detail",
+      "category": "performance",
+      "severity": "high",
+      "finding": "Largest Contentful Paint well above the 2.5s good threshold on mobile",
+      "evidence": "PageSpeed Insights mobile LCP 4.8s, driven by an unoptimized 1.2MB hero image with no responsive srcset",
+      "recommendation": "Serve a responsive, compressed hero image (WebP/AVIF with srcset) and preload it.",
+      "effort": "moderate",
+      "impact_rank": 3,
+      "source": "perf"
+    }
+  ],
+
+  "citation_intelligence": {
+    "engines_queried": ["chatgpt", "perplexity", "gemini", "google_aio"],
+    "consensus": { "cited_by": 2, "of_total": 4 },
+    "engines": [
+      {
+        "engine": "perplexity",
+        "surface": "consumer_scrape",
+        "cited": true,
+        "interpretation_note": "Observed directly in a live consumer-facing answer for a 'casino resort near Jackson MS' query — high-fidelity, first-party observation.",
+        "raw_signal": { "query": "casino resort near Jackson MS", "position": 2 }
+      },
+      {
+        "engine": "chatgpt",
+        "surface": "api_proxy",
+        "cited": true,
+        "interpretation_note": "Inferred via API proxy, not the consumer ChatGPT app — API responses can diverge from what consumer users actually see. Report as 'cited in an API-based approximation,' never as 'ChatGPT cites you.'",
+        "raw_signal": { "query": "best casino resort Mississippi", "proxy": "api" }
+      },
+      {
+        "engine": "gemini",
+        "surface": "web_rank",
+        "cited": false,
+        "interpretation_note": "No API access available; inferred from organic web-rank position only. Absence here means 'not ranking top-N,' not 'confirmed not cited.'",
+        "raw_signal": { "query": "casino resort Mississippi", "top_n_checked": 10, "found": false }
+      },
+      {
+        "engine": "google_aio",
+        "surface": "static_signal",
+        "cited": false,
+        "interpretation_note": "Derived from static readiness signals (schema.org coverage, llms.txt presence) rather than a live query — a proxy for eligibility, not a confirmed citation.",
+        "raw_signal": { "schema_types_present": ["Organization"], "llms_txt_present": false }
+      }
+    ]
+  }
+}

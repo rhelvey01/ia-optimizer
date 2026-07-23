@@ -1,0 +1,171 @@
+<title>[SITE] — IA &amp; UX Audit Brief</title>
+
+<!--
+  AUDIT BRIEF TEMPLATE. The <style> block below is the fixed visual system — do
+  not restyle it; only swap the palette accent if the subject calls for it.
+  Populate each section from the audit brief Markdown. Component patterns are
+  shown once each; replicate them for every finding / row / node.
+
+  Palette tokens ("Pearl River" default): --accent is the one bold hue; severity
+  chips (--sev-high/med/low) are a SEPARATE semantic scale — keep them distinct.
+-->
+<style>
+  :root {
+    --bg:#F1F3F0; --surface:#FBFCFA; --surface-2:#F6F8F5; --ink:#15201E; --ink-soft:#34433F;
+    --muted:#5F6E69; --faint:#8A968F; --line:#DDE3DD; --line-strong:#C9D1CA;
+    --accent:#0E6E64; --accent-deep:#0A544C; --accent-soft:#DCEAE6;
+    --sev-high:#B23A3A; --sev-high-bg:#F6E3E1; --sev-med:#A9741B; --sev-med-bg:#F3E9D6;
+    --sev-low:#5F6E69; --sev-low-bg:#E7ECE7; --good:#2C7A57; --good-bg:#DDEEE4;
+    --shadow:0 1px 2px rgba(20,32,30,.04),0 8px 24px -12px rgba(20,32,30,.14);
+    --measure:68ch;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#0F1514; --surface:#161F1D; --surface-2:#131B1A; --ink:#E7EEEB; --ink-soft:#C3CEC9;
+    --muted:#93A29C; --faint:#6B7A74; --line:#253431; --line-strong:#30423E;
+    --accent:#45B9A9; --accent-deep:#6ACabc; --accent-soft:#16302C;
+    --sev-high:#E38B86; --sev-high-bg:#34211F; --sev-med:#E0B36A; --sev-med-bg:#302819;
+    --sev-low:#93A29C; --sev-low-bg:#1E2A27; --good:#74C79B; --good-bg:#17281F;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -14px rgba(0,0,0,.6);
+  }}
+  :root[data-theme="light"]{--bg:#F1F3F0;--surface:#FBFCFA;--surface-2:#F6F8F5;--ink:#15201E;--ink-soft:#34433F;--muted:#5F6E69;--faint:#8A968F;--line:#DDE3DD;--line-strong:#C9D1CA;--accent:#0E6E64;--accent-deep:#0A544C;--accent-soft:#DCEAE6;--sev-high:#B23A3A;--sev-high-bg:#F6E3E1;--sev-med:#A9741B;--sev-med-bg:#F3E9D6;--sev-low:#5F6E69;--sev-low-bg:#E7ECE7;--good:#2C7A57;--good-bg:#DDEEE4;--shadow:0 1px 2px rgba(20,32,30,.04),0 8px 24px -12px rgba(20,32,30,.14);}
+  :root[data-theme="dark"]{--bg:#0F1514;--surface:#161F1D;--surface-2:#131B1A;--ink:#E7EEEB;--ink-soft:#C3CEC9;--muted:#93A29C;--faint:#6B7A74;--line:#253431;--line-strong:#30423E;--accent:#45B9A9;--accent-deep:#6ACabc;--accent-soft:#16302C;--sev-high:#E38B86;--sev-high-bg:#34211F;--sev-med:#E0B36A;--sev-med-bg:#302819;--sev-low:#93A29C;--sev-low-bg:#1E2A27;--good:#74C79B;--good-bg:#17281F;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -14px rgba(0,0,0,.6);}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.62;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+  .wrap{max-width:960px;margin:0 auto;padding:0 28px 96px;}
+  .measure{max-width:var(--measure);}
+  h1,h2,h3{font-family:var(--serif);font-weight:600;text-wrap:balance;line-height:1.15;color:var(--ink);}
+  p{margin:0 0 1rem;color:var(--ink-soft);} .measure p{max-width:var(--measure);}
+  strong{color:var(--ink);font-weight:650;}
+  code{font-family:var(--mono);font-size:.86em;background:var(--surface-2);border:1px solid var(--line);border-radius:4px;padding:.06em .38em;color:var(--ink-soft);}
+  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:600;}
+  header.masthead{border-bottom:1px solid var(--line);background:var(--surface);}
+  .masthead-inner{max-width:960px;margin:0 auto;padding:30px 28px 34px;position:relative;}
+  h1.title{font-size:clamp(30px,5vw,46px);letter-spacing:-.012em;margin:12px 0 16px;}
+  .meta{display:flex;flex-wrap:wrap;gap:8px 22px;font-family:var(--mono);font-size:12.5px;color:var(--muted);}
+  .meta b{color:var(--ink);font-weight:600;}
+  .theme-toggle{position:absolute;top:26px;right:28px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line-strong);border-radius:999px;padding:7px 14px;cursor:pointer;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;}
+  .theme-toggle:hover{color:var(--ink);border-color:var(--accent);}
+  section{padding-top:52px;}
+  .section-head{display:flex;align-items:baseline;gap:14px;margin-bottom:20px;border-bottom:1px solid var(--line);padding-bottom:12px;}
+  .section-head .num{font-family:var(--mono);font-size:13px;color:var(--faint);font-weight:600;}
+  h2{font-size:clamp(22px,3.4vw,30px);letter-spacing:-.01em;}
+  h2 .sub{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.04em;text-transform:none;}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:26px 0 4px;}
+  .stat{background:var(--surface);padding:22px 20px;}
+  .stat .n{font-family:var(--serif);font-size:clamp(30px,5vw,42px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1;color:var(--ink);}
+  .stat .n small{font-size:.5em;color:var(--muted);font-weight:500;letter-spacing:0;}
+  .stat .k{margin-top:9px;font-size:13.5px;color:var(--muted);}
+  .scorecard{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;}
+  .lens{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 15px 15px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+  .lens::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--stripe,var(--muted));}
+  .lens .lname{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;}
+  .lens .verdict{font-family:var(--serif);font-size:19px;font-weight:600;margin:10px 0 4px;color:var(--ink);}
+  .lens .metric{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .lens.crit{--stripe:var(--sev-high);} .lens.warn{--stripe:var(--sev-med);} .lens .verdict.crit{color:var(--sev-high);}
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+  .fact{background:var(--surface);padding:15px 18px;}
+  .fact dt{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+  .fact dd{margin:0;font-size:14.5px;color:var(--ink);} .fact dd .em{color:var(--sev-high);font-weight:600;}
+  .callout{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:16px 20px;margin:22px 0;}
+  .callout p{margin:0;color:var(--ink-soft);font-size:14.5px;}
+  .callout .label{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-deep);font-weight:700;display:block;margin-bottom:6px;}
+  .callout.warn{border-left-color:var(--sev-med);background:var(--sev-med-bg);} .callout.warn .label{color:var(--sev-med);}
+  .sitemap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin:22px 0;box-shadow:var(--shadow);overflow-x:auto;}
+  .sitemap ul{list-style:none;margin:0;padding:0;} .sitemap li{position:relative;}
+  .sitemap .node{font-family:var(--mono);font-size:13.5px;padding:3px 0;color:var(--ink-soft);}
+  .sitemap>ul>li>.node{font-size:15px;font-weight:600;color:var(--ink);font-family:var(--sans);}
+  .sitemap ul ul{margin-left:20px;border-left:1px solid var(--line-strong);padding-left:18px;}
+  .sitemap .l2>.node{color:var(--ink);font-weight:600;}
+  .sitemap .leaves{font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.9;padding:2px 0 6px;}
+  .sitemap .leaves span{display:inline-block;white-space:nowrap;margin-right:4px;}
+  .sitemap .leaves span::after{content:" ·";color:var(--faint);} .sitemap .leaves span:last-child::after{content:"";}
+  .recs{display:flex;flex-direction:column;gap:12px;margin-top:20px;}
+  .rec{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:17px 20px;box-shadow:var(--shadow);}
+  .rec-top{display:flex;align-items:baseline;gap:12px;}
+  .rec-n{font-family:var(--mono);font-size:12px;color:var(--faint);font-weight:600;padding-top:2px;}
+  .rec h4{font-family:var(--sans);font-size:16px;font-weight:650;margin:0;color:var(--ink);flex:1;letter-spacing:-.005em;}
+  .rec p{font-size:14px;margin:8px 0 0;color:var(--muted);} .rec p b{color:var(--ink-soft);}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+  .chip{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;padding:4px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;}
+  .chip.high{color:var(--sev-high);background:var(--sev-high-bg);} .chip.med{color:var(--sev-med);background:var(--sev-med-bg);}
+  .chip.low{color:var(--sev-low);background:var(--sev-low-bg);}
+  .chip.effort{color:var(--muted);background:transparent;border:1px solid var(--line-strong);}
+  .chip.lens-tag{color:var(--accent-deep);background:var(--accent-soft);}
+  .dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
+  .table-scroll{overflow-x:auto;margin:22px 0;border:1px solid var(--line);border-radius:12px;}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;}
+  thead th{background:var(--surface-2);font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;padding:12px 14px;border-bottom:1px solid var(--line-strong);white-space:nowrap;}
+  tbody td{padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink-soft);vertical-align:top;}
+  tbody tr:last-child td{border-bottom:none;} tbody td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;}
+  .bad{color:var(--sev-high);font-weight:600;} .warnnum{color:var(--sev-med);font-weight:600;}
+  .prio{font-family:var(--mono);font-size:11px;font-weight:600;}
+  .prio.qw{color:var(--good);} .prio.st{color:var(--accent);} .prio.dn{color:var(--sev-med);} .prio.ni{color:var(--muted);}
+  .lede{font-size:18px;line-height:1.6;color:var(--ink-soft);} .lede strong{color:var(--ink);}
+  footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--faint);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+  @media (max-width:720px){.stats{grid-template-columns:1fr;}.scorecard{grid-template-columns:1fr 1fr;}.facts{grid-template-columns:1fr;}}
+  @media (max-width:440px){.scorecard{grid-template-columns:1fr;}}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px;}
+  @media (prefers-reduced-motion:no-preference){section,.masthead-inner>*{animation:rise .5s cubic-bezier(.2,.7,.2,1) both;}@keyframes rise{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}}
+</style>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <button class="theme-toggle" id="themeBtn" aria-label="Toggle light or dark theme">Theme</button>
+    <div class="eyebrow">Information Architecture &amp; UX Audit</div>
+    <h1 class="title">[SITE NAME]</h1>
+    <div class="meta">
+      <span><b>Source</b> [scan source · date]</span>
+      <span><b>Pages</b> [N] analyzed</span>
+      <span><b>Prepared for</b> [owner]</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- 01 Executive Summary: .lede opener + 2 paras in .measure, then a 3-up .stats band of the headline numbers. -->
+  <section id="summary" style="padding-top:40px;">
+    <div class="section-head"><span class="num">01</span><h2>Executive Summary</h2></div>
+    <div class="measure"><p class="lede">[thesis]</p><p>[para]</p></div>
+    <div class="stats">
+      <div class="stat"><div class="n">[N]<small> unit</small></div><div class="k">[label]</div></div>
+      <!-- ×3 -->
+    </div>
+  </section>
+
+  <!-- 02 Scorecard: one .lens per lens. class "crit" (red stripe) for the worst, "warn" (amber) otherwise. -->
+  <section id="scorecard">
+    <div class="section-head"><span class="num">02</span><h2>At a Glance <span class="sub">— five lenses</span></h2></div>
+    <div class="scorecard">
+      <div class="lens warn"><div class="lname">SEO</div><div class="verdict">[verdict]</div><div class="metric">[key metric]</div></div>
+      <!-- Performance / Accessibility / GEO / UX -->
+    </div>
+  </section>
+
+  <!-- 03 Snapshot: .facts grid of dt/dd; wrap alarming numbers in <span class="em">. Follow with a .callout scope note. -->
+
+  <!-- 04 IA sitemap: .sitemap > ul. Top node = Home. l2 items are class="l2". Deep permutation lists use .leaves > span.
+       Follow with a .callout.warn holding the structural decision. -->
+
+  <!-- 05 Findings: one <section> per lens. Each finding is a .rec with .rec-top(.rec-n + h4), a <p> (Why/Evidence/Do),
+       and .chips: one severity chip (high|med|low) + one .effort chip. Performance lens also gets a .table-scroll table. -->
+
+  <!-- 06 Roadmap: .table-scroll table. Priority cell uses <span class="prio qw|st|dn|ni">. -->
+
+  <!-- 07 Closing: .measure, 2 short paras. -->
+
+  <footer><span>[site] · IA &amp; UX Audit Brief</span><span>[method line]</span></footer>
+</div>
+
+<script>
+  (function(){
+    var btn=document.getElementById('themeBtn'),root=document.documentElement;
+    btn.addEventListener('click',function(){
+      var c=root.getAttribute('data-theme')||(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+      root.setAttribute('data-theme',c==='dark'?'light':'dark');
+    });
+  })();
+</script>
