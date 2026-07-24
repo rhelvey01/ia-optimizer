@@ -1,11 +1,11 @@
 {
-  "name": "ia-optimizer",
+  "name": "ux-agent",
   "version": "0.1.0",
-  "description": "AI-powered information architecture audits for hospitality websites — SEO, hospitality UX, and generative-engine optimization (GEO), grounded in a live site crawl, an automated WCAG accessibility scan, and a proprietary UX benchmark knowledge base.",
+  "description": "AI-powered information architecture audits for hospitality websites — SEO, hospitality UX, and generative-engine optimization (GEO), grounded in a live site crawl, an automated WCAG accessibility scan, and a proprietary UX benchmark knowledge base. Supports configurable audit thresholds through settings.json or environment overrides.",
   "author": {
     "name": "Dux Research"
   },
-  "homepage": "https://github.com/rhelvey01/ia-optimizer",
+  "homepage": "https://github.com/rhelvey01/ux-agent",
   "license": "MIT",
-  "keywords": ["hospitality", "seo", "accessibility", "geo", "ia-audit", "hotels"]
+  "keywords": ["hospitality", "seo", "accessibility", "geo", "ux-audit", "hotels"]
 }

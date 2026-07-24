@@ -1,0 +1,318 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://duxresearch.com/schemas/findings.schema.json",
+  "title": "UX Audit Findings",
+  "description": "Frozen output envelope for a single audit run. facts/pages/findings/scores/citation_intelligence accrete across M2-M4; only run_id/domain/started_at are required so a partial document is valid mid-run (resumable checkpointing).",
+  "type": "object",
+  "required": ["run_id", "domain", "started_at"],
+  "additionalProperties": false,
+  "properties": {
+    "run_id": { "type": "string", "minLength": 1 },
+    "domain": { "type": "string", "minLength": 1 },
+    "started_at": { "type": "string", "format": "date-time" },
+    "completed_at": { "type": ["string", "null"], "format": "date-time" },
+    "pages_crawled": { "type": "integer", "minimum": 0, "default": 0 },
+    "pages_sampled": { "type": "integer", "minimum": 0, "default": 0 },
+
+    "cost_trail": {
+      "type": "array",
+      "default": [],
+      "items": { "$ref": "#/$defs/costTrailEntry" }
+    },
+
+    "pages": {
+      "type": "array",
+      "default": [],
+      "items": { "$ref": "#/$defs/page" }
+    },
+
+    "scores": { "$ref": "#/$defs/scores" },
+
+    "findings": {
+      "type": "array",
+      "default": [],
+      "items": { "$ref": "#/$defs/finding" }
+    },
+
+    "citation_intelligence": { "$ref": "#/$defs/citationIntelligence" }
+  },
+
+  "$defs": {
+    "fetchDriver": {
+      "type": "string",
+      "enum": ["local", "local_backoff", "scrapingbee_basic", "scrapingbee_js", "scrapingbee_premium"]
+    },
+
+    "template": {
+      "type": "string",
+      "enum": ["home", "room-detail", "offers", "dining", "meetings", "policy", "contact", "booking-entry", "other"]
+    },
+
+    "scoreCategory": {
+      "type": "string",
+      "enum": ["seo", "content", "ux_conversion", "accessibility", "trust", "performance"]
+    },
+
+    "severity": {
+      "type": "string",
+      "enum": ["critical", "high", "medium", "low"]
+    },
+
+    "effort": {
+      "type": "string",
+      "enum": ["trivial", "moderate", "significant"]
+    },
+
+    "source": {
+      "type": "string",
+      "enum": ["crawl", "seo", "perf", "a11y", "ai_readiness"],
+      "description": "Which tool/stage produced this finding, so a client question traces back to a tool call."
+    },
+
+    "costTrailEntry": {
+      "type": "object",
+      "required": ["driver", "requests", "credits_used"],
+      "additionalProperties": false,
+      "properties": {
+        "driver": { "$ref": "#/$defs/fetchDriver" },
+        "requests": { "type": "integer", "minimum": 0 },
+        "credits_used": { "type": "number", "minimum": 0 }
+      }
+    },
+
+    "heading": {
+      "type": "object",
+      "required": ["level", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "level": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "text": { "type": "string" }
+      }
+    },
+
+    "facts": {
+      "type": "object",
+      "description": "Raw, inspectable extraction from crawl(). additionalProperties stays open so new extractors can add fields without a schema bump.",
+      "additionalProperties": true,
+      "properties": {
+        "title": { "type": ["string", "null"] },
+        "title_length": { "type": "integer", "minimum": 0 },
+        "meta_description": { "type": ["string", "null"] },
+        "meta_description_length": { "type": "integer", "minimum": 0 },
+        "canonical": { "type": ["string", "null"], "format": "uri" },
+        "meta_robots": { "type": ["string", "null"] },
+        "viewport": { "type": ["string", "null"] },
+        "html_lang": { "type": ["string", "null"] },
+        "headings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/heading" }
+        },
+        "links": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "internal": { "type": "integer", "minimum": 0 },
+            "external": { "type": "integer", "minimum": 0 },
+            "broken": { "type": "integer", "minimum": 0 },
+            "empty": { "type": "integer", "minimum": 0 },
+            "javascript": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "images": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "count": { "type": "integer", "minimum": 0 },
+            "missing_alt": { "type": "integer", "minimum": 0 },
+            "lazy_loaded": { "type": "integer", "minimum": 0 },
+            "missing_dimensions": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "forms": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "forms": { "type": "integer", "minimum": 0 },
+            "inputs": { "type": "integer", "minimum": 0 },
+            "buttons": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "cta": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "detected": { "type": "boolean" },
+            "count": { "type": "integer", "minimum": 0 },
+            "examples": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "open_graph": { "type": "object", "additionalProperties": { "type": "string" } },
+        "twitter_card": { "type": "object", "additionalProperties": { "type": "string" } },
+        "json_ld_types": { "type": "array", "items": { "type": "string" } },
+        "contact_signals": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "email_present": { "type": "boolean" },
+            "phone_present": { "type": "boolean" }
+          }
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "word_count": { "type": "integer", "minimum": 0 },
+            "paragraph_count": { "type": "integer", "minimum": 0 },
+            "text_to_html_ratio": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "response": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "size_bytes": { "type": "integer", "minimum": 0 },
+            "fetch_ms": { "type": "number", "minimum": 0 }
+          }
+        },
+        "trust_signals": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cookie_banner": { "type": "boolean" },
+            "privacy_policy": { "type": "boolean" },
+            "terms": { "type": "boolean" },
+            "cancellation_policy": { "type": "boolean" },
+            "testimonials": { "type": "boolean" },
+            "faq": { "type": "boolean" }
+          }
+        },
+        "tech_fingerprint": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "page": {
+      "type": "object",
+      "required": ["url", "final_url", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "url": { "type": "string", "format": "uri" },
+        "final_url": { "type": "string", "format": "uri" },
+        "template": { "$ref": "#/$defs/template" },
+        "fetch_driver": { "$ref": "#/$defs/fetchDriver" },
+        "credits_used": { "type": "number", "minimum": 0, "default": 0 },
+        "status": { "type": "integer", "minimum": 0 },
+        "fetch_ms": { "type": "number", "minimum": 0 },
+        "facts": { "$ref": "#/$defs/facts" },
+        "sampled_for": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["seo", "perf", "a11y", "ai_readiness"] }
+        }
+      }
+    },
+
+    "categoryScore": {
+      "type": "object",
+      "required": ["score", "basis"],
+      "additionalProperties": false,
+      "properties": {
+        "score": { "type": "number", "minimum": 0, "maximum": 100 },
+        "basis": {
+          "type": "array",
+          "description": "Finding ids that drove this score.",
+          "items": { "type": "string" }
+        }
+      }
+    },
+
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "seo": { "$ref": "#/$defs/categoryScore" },
+        "content": { "$ref": "#/$defs/categoryScore" },
+        "ux_conversion": { "$ref": "#/$defs/categoryScore" },
+        "accessibility": { "$ref": "#/$defs/categoryScore" },
+        "trust": { "$ref": "#/$defs/categoryScore" },
+        "performance": { "$ref": "#/$defs/categoryScore" },
+        "overall": { "$ref": "#/$defs/categoryScore" }
+      }
+    },
+
+    "finding": {
+      "type": "object",
+      "required": ["id", "page_url", "category", "severity", "finding", "evidence", "recommendation", "effort", "impact_rank", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "page_url": {
+          "type": ["string", "null"],
+          "format": "uri",
+          "description": "Null for site-wide findings (e.g. sitemap/robots parity, orphan-page structure)."
+        },
+        "template": { "anyOf": [{ "$ref": "#/$defs/template" }, { "type": "null" }] },
+        "category": { "$ref": "#/$defs/scoreCategory" },
+        "severity": { "$ref": "#/$defs/severity" },
+        "finding": { "type": "string", "minLength": 1 },
+        "evidence": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The specific fact that triggered this finding, in human-readable form."
+        },
+        "recommendation": { "type": "string", "minLength": 1 },
+        "effort": { "$ref": "#/$defs/effort" },
+        "impact_rank": { "type": "integer", "minimum": 1 },
+        "source": { "$ref": "#/$defs/source" }
+      }
+    },
+
+    "citationSurface": {
+      "type": "string",
+      "enum": ["consumer_scrape", "api_proxy", "web_rank", "static_signal"]
+    },
+
+    "citationEngineResult": {
+      "type": "object",
+      "required": ["engine", "surface", "cited", "interpretation_note"],
+      "additionalProperties": false,
+      "properties": {
+        "engine": { "type": "string", "minLength": 1 },
+        "surface": { "$ref": "#/$defs/citationSurface" },
+        "cited": { "type": "boolean" },
+        "interpretation_note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Per-engine fidelity caveat. Required, not conventional — an api_proxy result must never be rendered as a direct citation claim without this attached."
+        },
+        "raw_signal": {
+          "type": "object",
+          "additionalProperties": true,
+          "description": "Passthrough from citation-intelligence, unflattened."
+        }
+      }
+    },
+
+    "citationIntelligence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "engines_queried": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "consensus": {
+          "type": "object",
+          "required": ["cited_by", "of_total"],
+          "additionalProperties": false,
+          "properties": {
+            "cited_by": { "type": "integer", "minimum": 0 },
+            "of_total": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "engines": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/citationEngineResult" }
+        }
+      }
+    }
+  }
+}

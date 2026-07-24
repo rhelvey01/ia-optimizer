@@ -1,0 +1,14 @@
+{
+  "audit": {
+    "crawl": {
+      "max_depth": 3,
+      "max_pages": 100
+    },
+    "rag": {
+      "score_threshold": 0.35
+    },
+    "accessibility": {
+      "level": "AA"
+    }
+  }
+}
