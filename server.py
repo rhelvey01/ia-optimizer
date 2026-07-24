@@ -33,13 +33,13 @@ mcp = FastMCP("ux_agent_mcp")
 PAGESPEED_API_KEY = os.getenv("PAGESPEED_API_KEY")
 PAGESPEED_ENDPOINT = "https://www.googleapis.com/pagespeedonline/v5/runPagespeed"
 
-QDRANT_URL = os.getenv("QDRANT_URL")
-QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
-EMBEDDING_MODEL_NAME = os.getenv("EMBEDDING_MODEL_NAME", "sentence-transformers/all-MiniLM-L6-v2")
+# Retrieval goes through mcp-rag, which owns Qdrant and does its own query
+# embedding + hybrid (dense + sparse) search. This server holds no Qdrant
+# credentials and loads no embedding model.
+MCP_RAG_URL = os.getenv("MCP_RAG_URL", "http://localhost:8000")
+MCP_RAG_API_TOKEN = os.getenv("MCP_RAG_API_TOKEN")
 
-RAG_SCORE_THRESHOLD = float(get_setting("audit.rag.score_threshold", default=0.35, env_var="UX_AGENT_RAG_SCORE_THRESHOLD"))
 DEFAULT_A11Y_LEVEL = get_setting("audit.accessibility.level", default="AA", env_var="UX_AGENT_A11Y_LEVEL")
-
 
 class StrictModel(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, validate_assignment=True, extra="forbid")
@@ -181,17 +181,6 @@ class RagQueryInput(StrictModel):
     top_k: int = Field(default=5, description="Number of chunks to return.", ge=1, le=10)
 
 
-# The embedding model is heavy (torch); load it lazily and once so the server
-# starts fast and only pays the cost if rag_query is actually used.
-_embedding_model = None
-
-
-def _embed(text: str) -> list[float]:
-    global _embedding_model
-    if _embedding_model is None:
-        from sentence_transformers import SentenceTransformer
-        _embedding_model = SentenceTransformer(EMBEDDING_MODEL_NAME)
-    return _embedding_model.encode(text, convert_to_numpy=True, normalize_embeddings=True).tolist()
 
 
 @mcp.tool(
@@ -199,35 +188,43 @@ def _embed(text: str) -> list[float]:
     annotations={"title": "Query UX/Analytics Knowledge Base", "readOnlyHint": True, "openWorldHint": False},
 )
 async def rag_query(params: RagQueryInput) -> str:
-    """Semantic search over the Qdrant benchmark knowledge base.
+    """Semantic search over the UX benchmark knowledge base, via mcp-rag.
 
-    Connects directly to Qdrant with QDRANT_URL / QDRANT_API_KEY, embeds the
-    query locally (EMBEDDING_MODEL_NAME), and returns the top chunks with their
-    source labels. Assumes a single default vector per point sized to the
-    embedding model; adjust if the collection uses named vectors.
+    Sends the question as plain text to mcp-rag's /search, which owns Qdrant and
+    performs its own query embedding plus hybrid (dense + sparse BM25) retrieval.
+    This server does no embedding and holds no Qdrant credentials, so the
+    retrieval stack can change without touching the agent.
 
     Returns:
-        str: JSON — {"query", "collection", "results": [{text, source, score}], "no_results"}
+        str: JSON — {"query", "collection", "results": [{text, source, title, url, score}], "no_results"}
     """
-    if not QDRANT_URL:
-        return _err("rag_query", "QDRANT_URL is not set",
-                    "Set QDRANT_URL (and QDRANT_API_KEY) in .env to your Qdrant cluster.")
+    headers = {"Authorization": f"Bearer {MCP_RAG_API_TOKEN}"} if MCP_RAG_API_TOKEN else {}
     try:
-        from qdrant_client import QdrantClient
-        client = QdrantClient(url=QDRANT_URL, api_key=QDRANT_API_KEY)
-        hits = client.query_points(
-            collection_name=params.collection,
-            query=_embed(params.query),
-            limit=params.top_k,
-            score_threshold=RAG_SCORE_THRESHOLD,
-            with_payload=["text", "source"],
-        ).points
+        async with httpx.AsyncClient(timeout=30.0) as client:
+            response = await client.post(
+                f"{MCP_RAG_URL}/search",
+                json={"collection_name": params.collection, "query": params.query, "top_k": params.top_k},
+                headers=headers,
+            )
+            response.raise_for_status()
+            hits = response.json().get("results", [])
+    except httpx.HTTPStatusError as exc:
+        return _err("rag_query", f"mcp-rag returned {exc.response.status_code}",
+                    "Check MCP_RAG_API_TOKEN is set and matches the server, and that the collection exists.")
     except Exception as exc:
-        return _err("rag_query", f"Qdrant search failed: {exc}",
-                    "Verify QDRANT_URL/QDRANT_API_KEY, the collection name, and that it holds embedded points.")
+        return _err("rag_query", f"mcp-rag request failed: {exc}",
+                    f"Verify mcp-rag is reachable at MCP_RAG_URL ({MCP_RAG_URL}).")
 
-    results = [{"text": (h.payload or {}).get("text", ""), "source": (h.payload or {}).get("source", ""),
-                "score": h.score or 0.0} for h in hits]
+    results = []
+    for hit in hits:
+        payload = hit.get("payload") or {}
+        results.append({
+            "text": payload.get("text", ""),
+            "source": payload.get("source", ""),
+            "title": payload.get("title", ""),
+            "url": payload.get("url", ""),
+            "score": hit.get("score", 0.0),
+        })
     return json.dumps({"query": params.query, "collection": params.collection,
                        "results": results, "no_results": len(results) == 0})
 

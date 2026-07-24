@@ -53,9 +53,11 @@ Supported environment overrides:
 - `UX_AGENT_RAG_SCORE_THRESHOLD`
 - `UX_AGENT_A11Y_LEVEL`
 
-`rag_query` connects directly to Qdrant — set in `.env`:
-- `QDRANT_URL` / `QDRANT_API_KEY` — your Qdrant cluster
-- `EMBEDDING_MODEL_NAME` (default `sentence-transformers/all-MiniLM-L6-v2`) — must match the model the collection was built with
+`rag_query` retrieves through the mcp-rag service, which owns Qdrant — set in `.env`:
+- `MCP_RAG_URL` (default `http://localhost:8000`) — the mcp-rag query server
+- `MCP_RAG_API_TOKEN` — bearer token the mcp-rag server expects
+
+This server holds no Qdrant credentials and loads no embedding model; mcp-rag embeds the query and runs hybrid retrieval.
 
 `page_speed` uses `PAGESPEED_API_KEY` (optional; works keyless at low quota).
 
@@ -75,7 +77,7 @@ flowchart LR
     A["Claude<br/>drives the audit"] --> B["ux_agent_mcp<br/>(FastMCP, stdio)"]
     B --> P["page_speed<br/>(PageSpeed Insights)"]
     B --> E["accessibility_scan<br/>(Playwright + axe)"]
-    B --> F["rag_query<br/>(Qdrant)"]
+    B --> F["rag_query<br/>(mcp-rag)"]
 
     A --> I
 ```
@@ -84,7 +86,7 @@ flowchart LR
 - **`ux_agent/services/rules.py`** — deterministic SEO/content rules → findings (facts → rules; the LLM writes prose from them)
 - **`scripts/scan_to_ia.py`** — scan → IA bullet list (for the brief) + `content.csv` (for CMS upload)
 - **`server.py`** — the MCP server: three read-only live-check tools (`page_speed`, `accessibility_scan`, `rag_query`) with Pydantic-validated schemas and actionable error shapes
-- **RAG layer** — `rag_query` embeds the query locally (`EMBEDDING_MODEL_NAME`) and searches Qdrant directly (`QDRANT_URL`/`QDRANT_API_KEY`), with a `score_threshold` relevance floor so below-threshold queries return `no_results` instead of a fabricated benchmark
+- **RAG layer** — `rag_query` sends the question as plain text to mcp-rag's `/search`, which embeds it and runs hybrid (dense + sparse BM25) retrieval with a relevance floor, so below-threshold queries return `no_results` instead of a fabricated benchmark
 
 ## Design decisions
 
